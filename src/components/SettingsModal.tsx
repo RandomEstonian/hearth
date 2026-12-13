@@ -306,22 +306,22 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#3B2F2F]/40 backdrop-blur-xs p-3 sm:p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#3B2F2F]/40 dark:bg-black/75 backdrop-blur-xs p-3 sm:p-4"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl bg-[#FFFDF9] rounded-3xl border-2 border-[#EFE2D2] shadow-2xl overflow-hidden animate-pop-in max-h-[90vh] flex flex-col"
+        className="w-full max-w-2xl bg-[#FFFDF9] dark:bg-[#1D1926] rounded-3xl border-2 border-[#EFE2D2] dark:border-[#342D45] shadow-2xl overflow-hidden animate-pop-in max-h-[90vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-6 py-4 bg-[#FFF4E8] border-b border-[#EFE2D2] flex items-center justify-between">
+        <div className="px-6 py-4 bg-[#FFF4E8] dark:bg-[#251F33] border-b border-[#EFE2D2] dark:border-[#342D45] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <span className="text-2xl">🏡</span>
             <div>
-              <h2 className="text-xl font-bold text-[#3B2F2F]">
+              <h2 className="text-xl font-bold text-[#3B2F2F] dark:text-[#FAF5FF]">
                 Home &amp; App Settings
               </h2>
-              <p className="text-xs font-semibold text-[#8C705C]">
+              <p className="text-xs font-semibold text-[#8C705C] dark:text-[#A99AB9]">
                 Family roster, cloud phone sync, reminders &amp; calendar
               </p>
             </div>
@@ -329,14 +329,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-full hover:bg-[#F5E4D3] text-[#7A6252]"
+            className="p-2 rounded-full hover:bg-[#F5E4D3] dark:hover:bg-[#352E47] text-[#7A6252] dark:text-[#C5B7D4]"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Navigation Tabs */}
-        <div className="px-5 pt-3 pb-2 bg-[#FFFDF9] border-b border-[#EFE2D2] flex gap-1.5 overflow-x-auto">
+        <div className="px-5 pt-3 pb-2 bg-[#FFFDF9] dark:bg-[#1D1926] border-b border-[#EFE2D2] dark:border-[#2E283B] flex gap-1.5 overflow-x-auto">
           {(
             [
               ['family', 'Family & Pets', Users],
@@ -351,8 +351,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               onClick={() => setTab(id)}
               className={`shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-all btn-cozy ${
                 tab === id
-                  ? 'bg-[#E87A5D] text-white shadow-xs'
-                  : 'bg-[#FAF3EB] text-[#6E5646] hover:bg-[#F3E5D5]'
+                  ? 'bg-[#E87A5D] dark:bg-[#F07D5E] text-white shadow-xs'
+                  : 'bg-[#FAF3EB] dark:bg-[#262133] text-[#6E5646] dark:text-[#C4B7D1] hover:bg-[#F3E5D5] dark:hover:bg-[#332C44]'
               }`}
             >
               <Icon className="w-4 h-4" />
@@ -368,22 +368,22 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <>
               <form
                 onSubmit={handleSaveHouseholdName}
-                className="p-4 rounded-2xl bg-[#FAF4EC] border border-[#EADBC8] flex flex-wrap items-end gap-2.5"
+                className="p-4 rounded-2xl bg-[#FAF4EC] dark:bg-[#241F30] border border-[#EADBC8] dark:border-[#373049] flex flex-wrap items-end gap-2.5"
               >
                 <div className="flex-1 min-w-[200px]">
-                  <label className="block text-xs font-extrabold uppercase tracking-wider text-[#8C705C] mb-1">
+                  <label className="block text-xs font-extrabold uppercase tracking-wider text-[#8C705C] dark:text-[#A99AB9] mb-1">
                     Home Name
                   </label>
                   <input
                     type="text"
                     value={householdDraft}
                     onChange={(e) => setHouseholdDraft(e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-xl bg-white border-2 border-[#EADBC8] focus:border-[#E87A5D] focus:outline-none text-sm font-bold"
+                    className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-[#1B1823] border-2 border-[#EADBC8] dark:border-[#3A324D] text-[#3B2F2F] dark:text-[#FAF5FF] focus:border-[#E87A5D] focus:outline-none text-sm font-bold"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-[#3B2F2F] text-white text-sm font-bold btn-cozy"
+                  className="px-4 py-2 rounded-xl bg-[#3B2F2F] dark:bg-[#FAF5FF] text-white dark:text-[#17131E] text-sm font-bold btn-cozy"
                 >
                   Save Name
                 </button>
@@ -391,13 +391,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-display font-bold text-base text-[#3B2F2F]">
+                  <h3 className="font-display font-bold text-base text-[#3B2F2F] dark:text-[#FAF5FF]">
                     Household Roster
                   </h3>
                   <button
                     type="button"
                     onClick={() => setShowAddMember((v) => !v)}
-                    className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#63A375] text-white text-xs font-bold btn-cozy"
+                    className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#63A375] dark:bg-[#3FC17E] text-white dark:text-[#0B1E14] text-xs font-bold btn-cozy"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     Add Person or Pet
@@ -407,7 +407,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 {showAddMember && (
                   <form
                     onSubmit={handleCreateMember}
-                    className="p-4 rounded-2xl bg-[#F3FAF5] border-2 border-[#BCE0C6] space-y-3 animate-pop-in"
+                    className="p-4 rounded-2xl bg-[#F3FAF5] dark:bg-[#3FC17E]/12 border-2 border-[#BCE0C6] dark:border-[#3FC17E]/40 space-y-3 animate-pop-in"
                   >
                     <div className="grid grid-cols-2 gap-2">
                       <button
@@ -419,8 +419,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         }}
                         className={`py-2 rounded-xl text-xs font-extrabold border-2 ${
                           newKind === 'person'
-                            ? 'bg-white border-[#63A375] text-[#2D663E]'
-                            : 'bg-transparent border-transparent text-[#6E5646]'
+                            ? 'bg-white dark:bg-[#231F2F] border-[#63A375] dark:border-[#3FC17E] text-[#2D663E] dark:text-[#7CEAB1]'
+                            : 'bg-transparent border-transparent text-[#6E5646] dark:text-[#B5A8C4]'
                         }`}
                       >
                         😊 Family Member
@@ -434,8 +434,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         }}
                         className={`py-2 rounded-xl text-xs font-extrabold border-2 ${
                           newKind === 'pet'
-                            ? 'bg-white border-[#63A375] text-[#2D663E]'
-                            : 'bg-transparent border-transparent text-[#6E5646]'
+                            ? 'bg-white dark:bg-[#231F2F] border-[#63A375] dark:border-[#3FC17E] text-[#2D663E] dark:text-[#7CEAB1]'
+                            : 'bg-transparent border-transparent text-[#6E5646] dark:text-[#B5A8C4]'
                         }`}
                       >
                         🐶 Dog / Pet
@@ -454,14 +454,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             ? 'Pet name (e.g., Daisy)'
                             : 'Name (e.g., Emma)'
                         }
-                        className="px-3.5 py-2 rounded-xl bg-white border-2 border-[#EADBC8] text-sm font-bold"
+                        className="px-3.5 py-2 rounded-xl bg-white dark:bg-[#1B1823] border-2 border-[#EADBC8] dark:border-[#3A324D] text-[#3B2F2F] dark:text-[#FAF5FF] text-sm font-bold"
                       />
                       <input
                         type="text"
                         value={newRole}
                         onChange={(e) => setNewRole(e.target.value)}
                         placeholder="Label (e.g., Partner, Kid, Pup)"
-                        className="px-3.5 py-2 rounded-xl bg-white border-2 border-[#EADBC8] text-sm font-semibold"
+                        className="px-3.5 py-2 rounded-xl bg-white dark:bg-[#1B1823] border-2 border-[#EADBC8] dark:border-[#3A324D] text-[#3B2F2F] dark:text-[#FAF5FF] text-sm font-semibold"
                       />
                     </div>
 
@@ -473,8 +473,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           onClick={() => setNewEmoji(em)}
                           className={`w-8 h-8 rounded-xl text-base flex items-center justify-center ${
                             newEmoji === em
-                              ? 'bg-white ring-2 ring-[#63A375]'
-                              : 'bg-white/60'
+                              ? 'bg-white dark:bg-[#2F2940] ring-2 ring-[#63A375] dark:ring-[#3FC17E]'
+                              : 'bg-white/60 dark:bg-[#1B1823]/70'
                           }`}
                         >
                           {em}
@@ -491,7 +491,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             onClick={() => setNewColor(c.key)}
                             className={`w-6 h-6 rounded-full ${c.bg} ${
                               newColor === c.key
-                                ? 'ring-2 ring-offset-2 ring-[#3B2F2F]'
+                                ? 'ring-2 ring-offset-2 ring-[#3B2F2F] dark:ring-white dark:ring-offset-[#1D1926]'
                                 : ''
                             }`}
                           />
@@ -499,7 +499,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       </div>
                       <button
                         type="submit"
-                        className="px-4 py-2 rounded-xl bg-[#63A375] text-white text-xs font-bold btn-cozy"
+                        className="px-4 py-2 rounded-xl bg-[#63A375] dark:bg-[#3FC17E] text-white dark:text-[#0B1E14] text-xs font-bold btn-cozy"
                       >
                         Add to Home
                       </button>
@@ -523,7 +523,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           onChange={(e) =>
                             onUpdateMember({ ...m, emoji: e.target.value })
                           }
-                          className="w-12 h-10 rounded-xl bg-white border border-[#EADBC8] text-xl text-center font-bold"
+                          className="w-12 h-10 rounded-xl bg-white dark:bg-[#1B1823] border border-[#EADBC8] dark:border-[#3A324D] text-xl text-center font-bold"
                           aria-label="Member emoji"
                         >
                           {[
@@ -544,10 +544,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           onChange={(e) =>
                             onUpdateMember({ ...m, name: e.target.value })
                           }
-                          className="flex-1 min-w-[120px] px-3 py-2 rounded-xl bg-white border border-[#EADBC8] text-sm font-bold text-[#3B2F2F]"
+                          className="flex-1 min-w-[120px] px-3 py-2 rounded-xl bg-white dark:bg-[#1B1823] border border-[#EADBC8] dark:border-[#3A324D] text-sm font-bold text-[#3B2F2F] dark:text-[#FAF5FF]"
                         />
 
-                        <span className="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/80 text-[#7A6252]">
+                        <span className="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/80 dark:bg-[#1B1823]/80 text-[#7A6252] dark:text-[#C5B8D4]">
                           {m.kind === 'pet' ? 'Pet' : 'Person'}
                         </span>
 
@@ -561,7 +561,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                               }
                               className={`w-5 h-5 rounded-full ${col.bg} ${
                                 m.color === col.key
-                                  ? 'ring-2 ring-offset-1 ring-[#3B2F2F]'
+                                  ? 'ring-2 ring-offset-1 ring-[#3B2F2F] dark:ring-white dark:ring-offset-[#1D1926]'
                                   : 'opacity-70 hover:opacity-100'
                               }`}
                               title={col.label}
@@ -573,7 +573,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           <button
                             type="button"
                             onClick={() => onDeleteMember(m.id)}
-                            className="p-2 rounded-xl text-[#B83B3B] hover:bg-white/80"
+                            className="p-2 rounded-xl text-[#B83B3B] dark:text-[#FF8E9B] hover:bg-white/80 dark:hover:bg-[#1B1823]/70"
                             title="Remove member"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -594,20 +594,20 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <div
                 className={`p-4 rounded-2xl border-2 space-y-3 ${
                   syncStatus === 'synced'
-                    ? 'bg-[#EDF7F0] border-[#BCE0C6]'
-                    : 'bg-[#EDF5FC] border-[#BDD8F2]'
+                    ? 'bg-[#EDF7F0] dark:bg-[#3FC17E]/14 border-[#BCE0C6] dark:border-[#3FC17E]/40'
+                    : 'bg-[#EDF5FC] dark:bg-[#4FA3F7]/14 border-[#BDD8F2] dark:border-[#4FA3F7]/40'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <Cloud className="w-5 h-5 text-[#2D663E]" />
+                    <Cloud className="w-5 h-5 text-[#2D663E] dark:text-[#7CEAB1]" />
                     <div>
-                      <h3 className="font-display font-bold text-base text-[#3B2F2F]">
+                      <h3 className="font-display font-bold text-base text-[#3B2F2F] dark:text-[#FAF5FF]">
                         {homeCode && cloudReady
                           ? 'Live Family Cloud Sync Active'
                           : 'Sync Windows PC + Both Android Phones'}
                       </h3>
-                      <p className="text-xs font-semibold text-[#5C6B62]">
+                      <p className="text-xs font-semibold text-[#5C6B62] dark:text-[#B9C9C0]">
                         {homeCode && cloudReady
                           ? 'Changes automatically sync every few seconds across every connected device.'
                           : 'Connect free Supabase cloud once, then share a 1-tap invite link with your wife.'}
@@ -619,7 +619,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <button
                       type="button"
                       onClick={() => void onForceSyncNow()}
-                      className="shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white border border-[#BCE0C6] text-xs font-bold text-[#2D663E] btn-cozy"
+                      className="shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white dark:bg-[#1B1823] border border-[#BCE0C6] dark:border-[#3FC17E]/45 text-xs font-bold text-[#2D663E] dark:text-[#7CEAB1] btn-cozy"
                     >
                       <RefreshCw className="w-3.5 h-3.5" />
                       Sync Now
@@ -629,13 +629,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
                 {/* Connected Home Code & Share Invite Link */}
                 {cloudReady && homeCode && (
-                  <div className="p-3.5 rounded-2xl bg-white border border-[#BCE0C6] space-y-3">
+                  <div className="p-3.5 rounded-2xl bg-white dark:bg-[#1B1823] border border-[#BCE0C6] dark:border-[#3FC17E]/35 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#8C705C]">
+                        <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#8C705C] dark:text-[#A99AB9]">
                           Your Family Home Code
                         </div>
-                        <div className="font-display font-bold text-xl text-[#C85536] tracking-wide">
+                        <div className="font-display font-bold text-xl text-[#C85536] dark:text-[#FF9E82] tracking-wide">
                           {homeCode}
                         </div>
                       </div>
@@ -643,7 +643,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         <button
                           type="button"
                           onClick={handleNativeShare}
-                          className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#E87A5D] hover:bg-[#DC6A4C] text-white text-xs font-bold btn-cozy"
+                          className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#E87A5D] dark:bg-[#F07D5E] hover:bg-[#DC6A4C] text-white text-xs font-bold btn-cozy"
                         >
                           <Share2 className="w-3.5 h-3.5" />
                           Share Wife’s Invite Link
@@ -651,7 +651,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         <button
                           type="button"
                           onClick={handleCopyInvite}
-                          className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FAF3EB] hover:bg-[#F3E5D5] text-[#5C4738] text-xs font-bold btn-cozy"
+                          className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FAF3EB] dark:bg-[#2A2438] hover:bg-[#F3E5D5] dark:hover:bg-[#362F48] text-[#5C4738] dark:text-[#EAE2F2] text-xs font-bold btn-cozy"
                         >
                           <Copy className="w-3.5 h-3.5" />
                           Copy Link
@@ -659,11 +659,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       </div>
                     </div>
 
-                    <div className="text-[11px] font-semibold text-[#7A6252] bg-[#FAF5EE] px-3 py-2 rounded-xl break-all">
-                      Invite link: <span className="font-bold text-[#3B2F2F]">{inviteLink}</span>
+                    <div className="text-[11px] font-semibold text-[#7A6252] dark:text-[#B5A8C4] bg-[#FAF5EE] dark:bg-[#241F30] px-3 py-2 rounded-xl break-all">
+                      Invite link: <span className="font-bold text-[#3B2F2F] dark:text-[#FAF5FF]">{inviteLink}</span>
                     </div>
 
-                    <div className="flex items-center justify-between text-[11px] text-[#8C705C]">
+                    <div className="flex items-center justify-between text-[11px] text-[#8C705C] dark:text-[#A99AB9]">
                       <span>
                         When your wife taps this link on Android, she just taps her name once — no passwords needed!
                       </span>
@@ -673,7 +673,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           onDisconnectCloudHome();
                           onShowToast('Switched this device back to local-only mode.');
                         }}
-                        className="shrink-0 ml-2 font-bold text-[#B83B3B] hover:underline"
+                        className="shrink-0 ml-2 font-bold text-[#B83B3B] dark:text-[#FF8E9B] hover:underline"
                       >
                         Disconnect
                       </button>
@@ -684,18 +684,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 {/* Create or Join a Home Code when cloud credentials are ready */}
                 {cloudReady && !homeCode && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                    <div className="p-3.5 rounded-2xl bg-white border border-[#BDD8F2] space-y-2">
-                      <div className="font-display font-bold text-sm text-[#285B8C]">
+                    <div className="p-3.5 rounded-2xl bg-white dark:bg-[#1B1823] border border-[#BDD8F2] dark:border-[#4FA3F7]/35 space-y-2">
+                      <div className="font-display font-bold text-sm text-[#285B8C] dark:text-[#96CBFF]">
                         1. Start Our Family Cloud Home
                       </div>
-                      <p className="text-xs text-[#6E5646]">
+                      <p className="text-xs text-[#6E5646] dark:text-[#B5A8C4]">
                         Creates a private Home Code &amp; uploads your current calendar and dog tracker.
                       </p>
                       <button
                         type="button"
                         disabled={syncBusy}
                         onClick={handleCreateCloudHome}
-                        className="w-full py-2.5 rounded-xl bg-[#63A375] hover:bg-[#539064] text-white text-xs font-bold btn-cozy disabled:opacity-60"
+                        className="w-full py-2.5 rounded-xl bg-[#63A375] dark:bg-[#3FC17E] hover:bg-[#539064] text-white dark:text-[#0B1E14] text-xs font-bold btn-cozy disabled:opacity-60"
                       >
                         {syncBusy ? 'Creating...' : 'Create Family Home Code'}
                       </button>
@@ -703,9 +703,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
                     <form
                       onSubmit={handleJoinCloudHome}
-                      className="p-3.5 rounded-2xl bg-white border border-[#BDD8F2] space-y-2"
+                      className="p-3.5 rounded-2xl bg-white dark:bg-[#1B1823] border border-[#BDD8F2] dark:border-[#4FA3F7]/35 space-y-2"
                     >
-                      <div className="font-display font-bold text-sm text-[#285B8C]">
+                      <div className="font-display font-bold text-sm text-[#285B8C] dark:text-[#96CBFF]">
                         2. Join Existing Home Code
                       </div>
                       <input
@@ -713,12 +713,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         value={joinCodeInput}
                         onChange={(e) => setJoinCodeInput(e.target.value)}
                         placeholder="e.g., SUNNY-PAWS-4821"
-                        className="w-full px-3 py-2 rounded-xl bg-[#FFFDF9] border-2 border-[#EADBC8] text-xs font-bold uppercase"
+                        className="w-full px-3 py-2 rounded-xl bg-[#FFFDF9] dark:bg-[#241F30] border-2 border-[#EADBC8] dark:border-[#3A324D] text-[#3B2F2F] dark:text-[#FAF5FF] text-xs font-bold uppercase"
                       />
                       <button
                         type="submit"
                         disabled={syncBusy}
-                        className="w-full py-2 rounded-xl bg-[#5B9BD5] hover:bg-[#498AC6] text-white text-xs font-bold btn-cozy disabled:opacity-60"
+                        className="w-full py-2 rounded-xl bg-[#5B9BD5] dark:bg-[#4FA3F7] hover:bg-[#498AC6] text-white text-xs font-bold btn-cozy disabled:opacity-60"
                       >
                         {syncBusy ? 'Joining...' : 'Join Family Home'}
                       </button>
@@ -731,20 +731,20 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               {!envManaged && (
                 <form
                   onSubmit={handleSaveCloudCreds}
-                  className="p-4 rounded-2xl bg-white border-2 border-[#EFE2D2] space-y-3"
+                  className="p-4 rounded-2xl bg-white dark:bg-[#241F30] border-2 border-[#EFE2D2] dark:border-[#373049] space-y-3"
                 >
                   <div>
-                    <h4 className="font-display font-bold text-sm text-[#3B2F2F]">
+                    <h4 className="font-display font-bold text-sm text-[#3B2F2F] dark:text-[#FAF5FF]">
                       Supabase Cloud Connection (Free Tier — $0/month)
                     </h4>
-                    <p className="text-xs text-[#7A6252] mt-0.5">
+                    <p className="text-xs text-[#7A6252] dark:text-[#B5A8C4] mt-0.5">
                       When deployed on Vercel, these are set automatically via Environment Variables. You can also paste them right here to test cloud sync from Windows!
                     </p>
                   </div>
 
                   <div className="space-y-2.5">
                     <div>
-                      <label className="block text-xs font-bold text-[#6E5646] mb-1">
+                      <label className="block text-xs font-bold text-[#6E5646] dark:text-[#C4B7D1] mb-1">
                         Supabase Project URL
                       </label>
                       <input
@@ -752,11 +752,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         value={supaUrl}
                         onChange={(e) => setSupaUrl(e.target.value)}
                         placeholder="https://your-project-ref.supabase.co"
-                        className="w-full px-3 py-2 rounded-xl bg-[#FFFDF9] border-2 border-[#EADBC8] text-xs font-semibold"
+                        className="w-full px-3 py-2 rounded-xl bg-[#FFFDF9] dark:bg-[#1B1823] border-2 border-[#EADBC8] dark:border-[#3A324D] text-[#3B2F2F] dark:text-[#FAF5FF] text-xs font-semibold"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-[#6E5646] mb-1">
+                      <label className="block text-xs font-bold text-[#6E5646] dark:text-[#C4B7D1] mb-1">
                         Supabase Anon (Public) Key
                       </label>
                       <input
@@ -764,11 +764,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         value={supaAnon}
                         onChange={(e) => setSupaAnon(e.target.value)}
                         placeholder="eyJhbGciOi..."
-                        className="w-full px-3 py-2 rounded-xl bg-[#FFFDF9] border-2 border-[#EADBC8] text-xs font-semibold"
+                        className="w-full px-3 py-2 rounded-xl bg-[#FFFDF9] dark:bg-[#1B1823] border-2 border-[#EADBC8] dark:border-[#3A324D] text-[#3B2F2F] dark:text-[#FAF5FF] text-xs font-semibold"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-[#6E5646] mb-1">
+                      <label className="block text-xs font-bold text-[#6E5646] dark:text-[#C4B7D1] mb-1">
                         VAPID Public Key (for background Android push — optional)
                       </label>
                       <input
@@ -776,7 +776,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         value={vapidPub}
                         onChange={(e) => setVapidPub(e.target.value)}
                         placeholder="Generated via node scripts/generate-vapid-keys.mjs"
-                        className="w-full px-3 py-2 rounded-xl bg-[#FFFDF9] border-2 border-[#EADBC8] text-xs font-semibold"
+                        className="w-full px-3 py-2 rounded-xl bg-[#FFFDF9] dark:bg-[#1B1823] border-2 border-[#EADBC8] dark:border-[#3A324D] text-[#3B2F2F] dark:text-[#FAF5FF] text-xs font-semibold"
                       />
                     </div>
                   </div>
@@ -784,7 +784,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <button
                     type="submit"
                     disabled={syncBusy}
-                    className="px-4 py-2 rounded-xl bg-[#3B2F2F] text-white text-xs font-bold btn-cozy disabled:opacity-60"
+                    className="px-4 py-2 rounded-xl bg-[#3B2F2F] dark:bg-[#FAF5FF] text-white dark:text-[#17131E] text-xs font-bold btn-cozy disabled:opacity-60"
                   >
                     {syncBusy ? 'Testing connection...' : 'Save & Test Cloud Connection'}
                   </button>
@@ -792,10 +792,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               )}
 
               {/* Android 2-Tap Install Tip */}
-              <div className="p-4 rounded-2xl bg-[#FAF4EC] border border-[#EADBC8] flex items-start gap-3">
-                <Smartphone className="w-5 h-5 text-[#E87A5D] shrink-0 mt-0.5" />
-                <div className="text-xs text-[#6E5646] space-y-1">
-                  <div className="font-extrabold text-[#3B2F2F]">
+              <div className="p-4 rounded-2xl bg-[#FAF4EC] dark:bg-[#241F30] border border-[#EADBC8] dark:border-[#373049] flex items-start gap-3">
+                <Smartphone className="w-5 h-5 text-[#E87A5D] dark:text-[#FF9E82] shrink-0 mt-0.5" />
+                <div className="text-xs text-[#6E5646] dark:text-[#B5A8C4] space-y-1">
+                  <div className="font-extrabold text-[#3B2F2F] dark:text-[#FAF5FF]">
                     Installing on Your &amp; Your Wife’s Android Phones (2 taps)
                   </div>
                   <p>
@@ -810,20 +810,20 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           {tab === 'reminders' && (
             <div className="space-y-4">
               {/* Background Cloud Push Section */}
-              <div className="p-4 rounded-2xl bg-[#EDF7F0] border-2 border-[#BCE0C6] space-y-3">
+              <div className="p-4 rounded-2xl bg-[#EDF7F0] dark:bg-[#3FC17E]/14 border-2 border-[#BCE0C6] dark:border-[#3FC17E]/40 space-y-3">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <h3 className="font-display font-bold text-base text-[#2D663E] flex items-center gap-1.5">
+                    <h3 className="font-display font-bold text-base text-[#2D663E] dark:text-[#7CEAB1] flex items-center gap-1.5">
                       <Smartphone className="w-4 h-4" />
                       Background Android &amp; Windows Push
                     </h3>
-                    <p className="text-xs font-semibold text-[#4E6E58] mt-0.5">
+                    <p className="text-xs font-semibold text-[#4E6E58] dark:text-[#B2D1BE] mt-0.5">
                       Sends upcoming event &amp; task alerts to this{' '}
                       <strong>{detectDeviceLabel()}</strong> even when the app is closed.
                     </p>
                   </div>
                   {pushSubscribed && (
-                    <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white text-[#2D663E] text-xs font-extrabold border border-[#BCE0C6]">
+                    <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white dark:bg-[#1B1823] text-[#2D663E] dark:text-[#7CEAB1] text-xs font-extrabold border border-[#BCE0C6] dark:border-[#3FC17E]/45">
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       Subscribed
                     </span>
@@ -838,8 +838,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       onClick={handleToggleBackgroundPush}
                       className={`px-4 py-2 rounded-xl text-xs font-bold btn-cozy disabled:opacity-50 ${
                         pushSubscribed
-                          ? 'bg-white border-2 border-[#BCE0C6] text-[#2D663E]'
-                          : 'bg-[#63A375] hover:bg-[#539064] text-white'
+                          ? 'bg-white dark:bg-[#1B1823] border-2 border-[#BCE0C6] dark:border-[#3FC17E]/45 text-[#2D663E] dark:text-[#7CEAB1]'
+                          : 'bg-[#63A375] dark:bg-[#3FC17E] hover:bg-[#539064] text-white dark:text-[#0B1E14]'
                       }`}
                     >
                       {pushBusy
@@ -854,39 +854,39 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         type="button"
                         disabled={pushBusy}
                         onClick={handleCloudPushTest}
-                        className="px-4 py-2 rounded-xl bg-white border-2 border-[#BCE0C6] text-[#2D663E] text-xs font-bold btn-cozy disabled:opacity-50"
+                        className="px-4 py-2 rounded-xl bg-white dark:bg-[#1B1823] border-2 border-[#BCE0C6] dark:border-[#3FC17E]/45 text-[#2D663E] dark:text-[#7CEAB1] text-xs font-bold btn-cozy disabled:opacity-50"
                       >
                         Send Live Push Test to Phones
                       </button>
                     )}
                   </div>
                 ) : (
-                  <p className="text-xs font-semibold text-[#6E5646]">
+                  <p className="text-xs font-semibold text-[#6E5646] dark:text-[#B5A8C4]">
                     Background push requires HTTPS (Chrome on Android or Edge/Chrome on Windows).
                   </p>
                 )}
 
                 {(!cloudReady || !homeCode) && (
-                  <p className="text-[11px] font-bold text-[#4E6E58]">
+                  <p className="text-[11px] font-bold text-[#4E6E58] dark:text-[#98C8AC]">
                     Tip: Connect Cloud Sync in the “Cloud &amp; Phones” tab first to activate background Android push!
                   </p>
                 )}
               </div>
 
               {/* Local Browser Reminder Card */}
-              <div className="p-4 rounded-2xl bg-[#FFF8E6] border-2 border-[#F3D89B] space-y-3">
+              <div className="p-4 rounded-2xl bg-[#FFF8E6] dark:bg-[#F2B53F]/14 border-2 border-[#F3D89B] dark:border-[#F2B53F]/40 space-y-3">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <h3 className="font-display font-bold text-base text-[#8C5E0B] flex items-center gap-1.5">
+                    <h3 className="font-display font-bold text-base text-[#8C5E0B] dark:text-[#FFD67A] flex items-center gap-1.5">
                       <Bell className="w-4 h-4" />
                       In-Browser Reminders (While Open)
                     </h3>
-                    <p className="text-xs font-semibold text-[#7A6252] mt-0.5">
+                    <p className="text-xs font-semibold text-[#7A6252] dark:text-[#C5B8D4] mt-0.5">
                       No noisy spam — only reminders for upcoming events, timed tasks, and due dog health care.
                     </p>
                   </div>
                   {notifStatus === 'granted' && (
-                    <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EDF7F0] text-[#2D663E] text-xs font-extrabold">
+                    <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EDF7F0] dark:bg-[#3FC17E]/20 text-[#2D663E] dark:text-[#7CEAB1] text-xs font-extrabold">
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       Allowed
                     </span>
@@ -898,7 +898,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <button
                       type="button"
                       onClick={handleRequestNotifications}
-                      className="px-4 py-2 rounded-xl bg-[#E5A93B] hover:bg-[#D49729] text-white text-xs font-bold btn-cozy"
+                      className="px-4 py-2 rounded-xl bg-[#E5A93B] dark:bg-[#F2B53F] hover:bg-[#D49729] text-white dark:text-[#1A1308] text-xs font-bold btn-cozy"
                     >
                       Allow Browser Notifications
                     </button>
@@ -906,7 +906,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <button
                     type="button"
                     onClick={handleTestReminder}
-                    className="px-4 py-2 rounded-xl bg-white border-2 border-[#EADBC8] hover:border-[#E5A93B] text-[#5C4738] text-xs font-bold btn-cozy"
+                    className="px-4 py-2 rounded-xl bg-white dark:bg-[#1B1823] border-2 border-[#EADBC8] dark:border-[#3A324D] hover:border-[#E5A93B] text-[#5C4738] dark:text-[#EAE2F2] text-xs font-bold btn-cozy"
                   >
                     Send Quick Local Test
                   </button>
@@ -915,7 +915,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
               {/* Per-person switches & Quiet Hours */}
               <div className="space-y-3">
-                <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#8C705C]">
+                <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#8C705C] dark:text-[#A99AB9]">
                   Per-Person Settings &amp; Quiet Hours
                 </h4>
                 {people.map((person) => {
@@ -928,15 +928,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   return (
                     <div
                       key={person.id}
-                      className="p-4 rounded-2xl bg-white border-2 border-[#EFE2D2] space-y-3"
+                      className="p-4 rounded-2xl bg-white dark:bg-[#241F30] border-2 border-[#EFE2D2] dark:border-[#373049] space-y-3"
                     >
                       <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2 font-bold text-sm text-[#3B2F2F]">
+                        <div className="flex items-center gap-2 font-bold text-sm text-[#3B2F2F] dark:text-[#FAF5FF]">
                           <span className="text-xl">{person.emoji}</span>
                           <span>{person.name}</span>
                         </div>
                         <label className="flex items-center gap-2 cursor-pointer">
-                          <span className="text-xs font-bold text-[#7A6252]">
+                          <span className="text-xs font-bold text-[#7A6252] dark:text-[#B5A8C4]">
                             {prefs.enabled ? 'Reminders On' : 'Muted'}
                           </span>
                           <input
@@ -957,8 +957,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       </div>
 
                       {prefs.enabled && (
-                        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#F4EAE0]">
-                          <label className="flex items-center gap-2 text-xs font-bold text-[#5C4738] cursor-pointer">
+                        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#F4EAE0] dark:border-[#352E47]">
+                          <label className="flex items-center gap-2 text-xs font-bold text-[#5C4738] dark:text-[#D9CCE6] cursor-pointer">
                             <input
                               type="checkbox"
                               checked={prefs.quietHoursEnabled}
@@ -973,12 +973,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                               }
                               className="w-4 h-4 accent-[#947BD3]"
                             />
-                            <Moon className="w-3.5 h-3.5 text-[#947BD3]" />
+                            <Moon className="w-3.5 h-3.5 text-[#947BD3] dark:text-[#B99BFF]" />
                             Quiet Hours (no alerts overnight)
                           </label>
 
                           {prefs.quietHoursEnabled && (
-                            <div className="flex items-center gap-1.5 text-xs font-bold text-[#7A6252]">
+                            <div className="flex items-center gap-1.5 text-xs font-bold text-[#7A6252] dark:text-[#B5A8C4]">
                               <input
                                 type="time"
                                 value={prefs.quietStart}
@@ -991,7 +991,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                     },
                                   })
                                 }
-                                className="px-2 py-1 rounded-lg bg-[#FAF5EE] border border-[#EADBC8]"
+                                className="px-2 py-1 rounded-lg bg-[#FAF5EE] dark:bg-[#1B1823] border border-[#EADBC8] dark:border-[#3A324D] text-[#3B2F2F] dark:text-[#FAF5FF]"
                               />
                               <span>to</span>
                               <input
@@ -1006,7 +1006,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                     },
                                   })
                                 }
-                                className="px-2 py-1 rounded-lg bg-[#FAF5EE] border border-[#EADBC8]"
+                                className="px-2 py-1 rounded-lg bg-[#FAF5EE] dark:bg-[#1B1823] border border-[#EADBC8] dark:border-[#3A324D] text-[#3B2F2F] dark:text-[#FAF5FF]"
                               />
                             </div>
                           )}
@@ -1022,11 +1022,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           {/* TAB 4: CALENDAR IMPORT / EXPORT & DATA */}
           {tab === 'calendar' && (
             <div className="space-y-4">
-              <div className="p-4 rounded-2xl bg-[#EDF5FC] border-2 border-[#BDD8F2] space-y-3">
-                <h3 className="font-display font-bold text-base text-[#285B8C]">
+              <div className="p-4 rounded-2xl bg-[#EDF5FC] dark:bg-[#4FA3F7]/14 border-2 border-[#BDD8F2] dark:border-[#4FA3F7]/40 space-y-3">
+                <h3 className="font-display font-bold text-base text-[#285B8C] dark:text-[#96CBFF]">
                   Google / Apple Calendar Import &amp; Export (.ics)
                 </h3>
-                <p className="text-xs font-semibold text-[#4E6C88]">
+                <p className="text-xs font-semibold text-[#4E6C88] dark:text-[#B4CCE6]">
                   Bring in events from Google Calendar or holidays in one tap, or download your Hearth family calendar to share or back up.
                 </p>
 
@@ -1042,7 +1042,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#5B9BD5] hover:bg-[#498AC6] text-white text-xs font-bold btn-cozy"
+                    className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#5B9BD5] dark:bg-[#4FA3F7] hover:bg-[#498AC6] text-white text-xs font-bold btn-cozy"
                   >
                     <Upload className="w-4 h-4" />
                     Import Calendar (.ics)
@@ -1050,7 +1050,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <button
                     type="button"
                     onClick={onExportIcs}
-                    className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white border-2 border-[#BDD8F2] text-[#285B8C] text-xs font-bold btn-cozy"
+                    className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white dark:bg-[#1B1823] border-2 border-[#BDD8F2] dark:border-[#4FA3F7]/45 text-[#285B8C] dark:text-[#96CBFF] text-xs font-bold btn-cozy"
                   >
                     <Download className="w-4 h-4" />
                     Export Family Calendar (.ics)
@@ -1058,11 +1058,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#FAF4EC] border-2 border-[#EADBC8] space-y-3">
-                <h3 className="font-display font-bold text-base text-[#5C4738]">
+              <div className="p-4 rounded-2xl bg-[#FAF4EC] dark:bg-[#241F30] border-2 border-[#EADBC8] dark:border-[#373049] space-y-3">
+                <h3 className="font-display font-bold text-base text-[#5C4738] dark:text-[#FAF5FF]">
                   Starter Examples &amp; Clean Slate
                 </h3>
-                <p className="text-xs font-semibold text-[#7A6252]">
+                <p className="text-xs font-semibold text-[#7A6252] dark:text-[#B5A8C4]">
                   Ready to enter your real family schedule? Clear the demo items while keeping your household members &amp; dog buttons!
                 </p>
                 <div className="flex flex-wrap gap-2.5">
@@ -1072,7 +1072,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       onStartFresh();
                       onShowToast('Cleared demo items — ready for your real schedule! ✨');
                     }}
-                    className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#E87A5D] hover:bg-[#DC6A4C] text-white text-xs font-bold btn-cozy"
+                    className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#E87A5D] dark:bg-[#F07D5E] hover:bg-[#DC6A4C] text-white text-xs font-bold btn-cozy"
                   >
                     <Sparkles className="w-4 h-4" />
                     Clear Demo Items (Start Fresh)
@@ -1083,7 +1083,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       onResetSampleData();
                       onShowToast('Restored cozy starter examples! 🏡');
                     }}
-                    className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white border-2 border-[#EADBC8] text-[#5C4738] text-xs font-bold btn-cozy"
+                    className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white dark:bg-[#1B1823] border-2 border-[#EADBC8] dark:border-[#3A324D] text-[#5C4738] dark:text-[#EAE2F2] text-xs font-bold btn-cozy"
                   >
                     <RotateCcw className="w-4 h-4" />
                     Restore Demo Examples

@@ -15,8 +15,21 @@
       rel="stylesheet"
     />
     <title>Hearth — Family Calendar &amp; Dog Tracker</title>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('hearth_theme_v1');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (saved === 'dark' || (!saved && prefersDark)) {
+            document.documentElement.classList.add('dark');
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', '#121016');
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body class="bg-[#FFFBF5] text-[#3B2F2F] antialiased selection:bg-[#FFE3D3] selection:text-[#3B2F2F]">
+  <body class="bg-[#FFFBF5] dark:bg-[#121016] text-[#3B2F2F] dark:text-[#F5EFEA] antialiased selection:bg-[#FFE3D3] dark:selection:bg-[#E87A5D]/35 selection:text-[#3B2F2F] dark:selection:text-white transition-colors duration-200">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

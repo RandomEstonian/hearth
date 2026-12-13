@@ -11,6 +11,8 @@ import {
   Cloud,
   CloudOff,
   RefreshCw,
+  Moon,
+  Sun,
 } from 'lucide-react';
 import {
   CalendarEvent,
@@ -88,6 +90,33 @@ export function App() {
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(
     null
   );
+  const [isDark, setIsDark] = useState<boolean>(() => {
+    if (typeof document === 'undefined') return false;
+    return document.documentElement.classList.contains('dark');
+  });
+
+  // Sync dark mode class + Android/Windows browser titlebar theme-color
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle('dark', isDark);
+    try {
+      window.localStorage.setItem('hearth_theme_v1', isDark ? 'dark' : 'light');
+    } catch {
+      // ignore storage errors
+    }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', isDark ? '#121016' : '#E87A5D');
+    }
+  }, [isDark]);
+
+  const toggleTheme = () => {
+    setIsDark((prev) => {
+      const next = !prev;
+      showToast(next ? 'Switched to Midnight Dark Mode 🌙' : 'Switched to Cozy Light Mode ☀️');
+      return next;
+    });
+  };
 
   const showToast = useCallback((message: string) => {
     setToast(message);
@@ -231,7 +260,7 @@ export function App() {
       <div className="min-h-screen bg-cozy-dots flex items-center justify-center">
         <div className="text-center space-y-2 animate-pop-in">
           <div className="text-5xl">🏡</div>
-          <p className="font-display font-bold text-xl text-[#5C4738]">
+          <p className="font-display font-bold text-xl text-[#5C4738] dark:text-[#E5D7EC]">
             Warming up Hearth...
           </p>
         </div>
@@ -614,7 +643,7 @@ export function App() {
         <button
           type="button"
           onClick={() => openSettingsAt('sync')}
-          className="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-2xl bg-[#EDF7F0] border border-[#BCE0C6] text-[#2D663E] text-xs font-extrabold btn-cozy"
+          className="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-2xl bg-[#EDF7F0] dark:bg-[#3FC17E]/15 border border-[#BCE0C6] dark:border-[#3FC17E]/40 text-[#2D663E] dark:text-[#7CEAB1] text-xs font-extrabold btn-cozy"
           title="Cloud Sync active — click to share wife's invite link"
         >
           <Cloud className="w-3.5 h-3.5" />
@@ -627,7 +656,7 @@ export function App() {
         <button
           type="button"
           onClick={() => openSettingsAt('sync')}
-          className="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-2xl bg-[#EDF5FC] border border-[#BDD8F2] text-[#285B8C] text-xs font-extrabold"
+          className="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-2xl bg-[#EDF5FC] dark:bg-[#4FA3F7]/15 border border-[#BDD8F2] dark:border-[#4FA3F7]/40 text-[#285B8C] dark:text-[#96CBFF] text-xs font-extrabold"
         >
           <RefreshCw className="w-3.5 h-3.5 animate-spin" />
           <span>Syncing</span>
@@ -639,7 +668,7 @@ export function App() {
         <button
           type="button"
           onClick={() => openSettingsAt('sync')}
-          className="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-2xl bg-[#FFF3EE] border border-[#F4B8A5] text-[#A84329] text-xs font-extrabold"
+          className="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-2xl bg-[#FFF3EE] dark:bg-[#F07D5E]/15 border border-[#F4B8A5] dark:border-[#F07D5E]/40 text-[#A84329] dark:text-[#FFAD94] text-xs font-extrabold"
         >
           <CloudOff className="w-3.5 h-3.5" />
           <span>{syncStatus === 'offline' ? 'Offline' : 'Sync retry'}</span>
@@ -650,7 +679,7 @@ export function App() {
       <button
         type="button"
         onClick={() => openSettingsAt('sync')}
-        className="hidden md:flex items-center gap-1 px-2.5 py-1.5 rounded-2xl bg-[#FAF3EB] hover:bg-[#F3E5D5] border border-[#EADBC8] text-[#7A6252] text-xs font-bold btn-cozy"
+        className="hidden md:flex items-center gap-1 px-2.5 py-1.5 rounded-2xl bg-[#FAF3EB] dark:bg-[#252030] hover:bg-[#F3E5D5] dark:hover:bg-[#2F293D] border border-[#EADBC8] dark:border-[#373047] text-[#7A6252] dark:text-[#C4B7CE] text-xs font-bold btn-cozy"
         title="Set up Cloud Sync for both phones"
       >
         <Cloud className="w-3.5 h-3.5" />
@@ -707,7 +736,7 @@ export function App() {
   return (
     <div className="min-h-screen bg-cozy-dots flex flex-col">
       {/* Top Cozy Header */}
-      <header className="sticky top-0 z-30 bg-[#FFFBF5]/92 backdrop-blur-md border-b-2 border-[#EFE2D2] px-3 sm:px-6 py-2.5">
+      <header className="sticky top-0 z-30 bg-[#FFFBF5]/92 dark:bg-[#17141E]/90 backdrop-blur-md border-b-2 border-[#EFE2D2] dark:border-[#2B2536] px-3 sm:px-6 py-2.5 transition-colors">
         <div className="max-w-[1600px] mx-auto flex items-center justify-between gap-2 sm:gap-4">
           {/* Brand */}
           <button
@@ -722,18 +751,18 @@ export function App() {
               className="w-10 h-10 rounded-2xl shadow-cozy-sm group-hover:scale-105 transition-transform"
             />
             <div className="leading-tight">
-              <div className="font-display font-bold text-lg sm:text-xl text-[#3B2F2F] tracking-tight">
+              <div className="font-display font-bold text-lg sm:text-xl text-[#3B2F2F] dark:text-[#FAF5FF] tracking-tight">
                 {data.householdName}
               </div>
-              <div className="text-[11px] font-bold text-[#9C806B] hidden sm:block">
+              <div className="text-[11px] font-bold text-[#9C806B] dark:text-[#9D8FAD] hidden sm:block">
                 Hearth · Family Calendar &amp; Dog Tracker
               </div>
             </div>
           </button>
 
           {/* Active Person Switcher (per-device!) */}
-          <div className="flex items-center gap-1.5 bg-white border-2 border-[#EADBC8] rounded-full p-1 shadow-xs overflow-x-auto max-w-[48vw]">
-            <span className="hidden xl:inline text-[11px] font-extrabold uppercase tracking-wider text-[#9C806B] pl-2.5 pr-1">
+          <div className="flex items-center gap-1.5 bg-white dark:bg-[#221D2B] border-2 border-[#EADBC8] dark:border-[#342D42] rounded-full p-1 shadow-xs overflow-x-auto max-w-[44vw]">
+            <span className="hidden xl:inline text-[11px] font-extrabold uppercase tracking-wider text-[#9C806B] dark:text-[#9D8FAD] pl-2.5 pr-1">
               Using as:
             </span>
             {people.map((person) => {
@@ -747,7 +776,7 @@ export function App() {
                   className={`shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-all btn-cozy ${
                     active
                       ? `${c.bg} text-white shadow-xs`
-                      : 'text-[#6E5646] hover:bg-[#FAF3EB]'
+                      : 'text-[#6E5646] dark:text-[#C7BBD2] hover:bg-[#FAF3EB] dark:hover:bg-[#2D2739]'
                   }`}
                 >
                   <span>{person.emoji}</span>
@@ -765,17 +794,38 @@ export function App() {
               <button
                 type="button"
                 onClick={handleInstallPwa}
-                className="hidden md:flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-[#63A375] hover:bg-[#539064] text-white text-xs font-bold shadow-cozy-sm btn-cozy"
+                className="hidden md:flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-[#63A375] dark:bg-[#3FC17E] hover:bg-[#539064] dark:hover:bg-[#35AE6F] text-white text-xs font-bold shadow-cozy-sm btn-cozy"
               >
                 <Download className="w-4 h-4" />
                 Install App
               </button>
             )}
 
+            {/* Sleek Light / Dark Mode Toggle */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="p-2.5 sm:px-3 sm:py-2 rounded-2xl bg-white dark:bg-[#252030] hover:bg-[#FAF3EB] dark:hover:bg-[#312B40] border-2 border-[#EADBC8] dark:border-[#3A324A] text-[#5C4738] dark:text-[#FFD67A] flex items-center gap-1.5 text-xs font-bold btn-cozy"
+              title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            >
+              {isDark ? (
+                <>
+                  <Sun className="w-4 h-4 fill-[#FFD67A]/25" />
+                  <span className="hidden xl:inline text-[#F5EFEA]">Light</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="w-4 h-4 text-[#745BC2]" />
+                  <span className="hidden xl:inline">Dark</span>
+                </>
+              )}
+            </button>
+
             <button
               type="button"
               onClick={() => handleOpenAddEvent(today)}
-              className="sm:hidden p-2.5 rounded-2xl bg-[#E87A5D] text-white shadow-cozy-sm btn-cozy"
+              className="sm:hidden p-2.5 rounded-2xl bg-[#E87A5D] dark:bg-[#F07D5E] text-white shadow-cozy-sm btn-cozy"
               aria-label="Add Event"
             >
               <Plus className="w-5 h-5 stroke-[2.8]" />
@@ -784,7 +834,7 @@ export function App() {
             <button
               type="button"
               onClick={() => openSettingsAt('family')}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-white hover:bg-[#FAF3EB] border-2 border-[#EADBC8] text-[#5C4738] text-xs sm:text-sm font-bold btn-cozy"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-white dark:bg-[#252030] hover:bg-[#FAF3EB] dark:hover:bg-[#312B40] border-2 border-[#EADBC8] dark:border-[#3A324A] text-[#5C4738] dark:text-[#EAE2F2] text-xs sm:text-sm font-bold btn-cozy"
               title="Household, Cloud Sync, Reminders & Calendar Settings"
             >
               <Settings className="w-4 h-4" />
@@ -813,15 +863,15 @@ export function App() {
             />
           </div>
 
-          <aside className="lg:col-span-4 bg-[#FFFDF9] rounded-3xl border-2 border-[#EFE2D2] shadow-cozy overflow-hidden flex flex-col max-h-[calc(100vh-110px)] sticky top-[76px]">
-            <div className="grid grid-cols-3 gap-1.5 p-2.5 bg-[#FAF3EB] border-b border-[#EFE2D2]">
+          <aside className="lg:col-span-4 bg-[#FFFDF9] dark:bg-[#1B1823] rounded-3xl border-2 border-[#EFE2D2] dark:border-[#2E283B] shadow-cozy overflow-hidden flex flex-col max-h-[calc(100vh-110px)] sticky top-[76px] transition-colors">
+            <div className="grid grid-cols-3 gap-1.5 p-2.5 bg-[#FAF3EB] dark:bg-[#15121C] border-b border-[#EFE2D2] dark:border-[#2E283B]">
               <button
                 type="button"
                 onClick={() => setSideTab('dog')}
                 className={`flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-2xl text-xs font-extrabold transition-all btn-cozy ${
                   sideTab === 'dog'
-                    ? 'bg-[#E5A93B] text-white shadow-xs'
-                    : 'text-[#6E5646] hover:bg-white/70'
+                    ? 'bg-[#E5A93B] dark:bg-[#F2B53F] text-white dark:text-[#1A1308] shadow-xs'
+                    : 'text-[#6E5646] dark:text-[#B9ACCB] hover:bg-white/70 dark:hover:bg-[#252030]'
                 }`}
               >
                 <PawPrint className="w-4 h-4" />
@@ -833,8 +883,8 @@ export function App() {
                 onClick={() => setSideTab('tasks')}
                 className={`flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-2xl text-xs font-extrabold transition-all btn-cozy ${
                   sideTab === 'tasks'
-                    ? 'bg-[#63A375] text-white shadow-xs'
-                    : 'text-[#6E5646] hover:bg-white/70'
+                    ? 'bg-[#63A375] dark:bg-[#3FC17E] text-white dark:text-[#0B1E14] shadow-xs'
+                    : 'text-[#6E5646] dark:text-[#B9ACCB] hover:bg-white/70 dark:hover:bg-[#252030]'
                 }`}
               >
                 <CheckSquare className="w-4 h-4" />
@@ -843,8 +893,8 @@ export function App() {
                   <span
                     className={`px-1.5 py-0.2 rounded-full text-[10px] ${
                       sideTab === 'tasks'
-                        ? 'bg-white/25 text-white'
-                        : 'bg-[#E87A5D] text-white'
+                        ? 'bg-white/25 dark:bg-black/20 text-white dark:text-[#0B1E14]'
+                        : 'bg-[#E87A5D] dark:bg-[#F07D5E] text-white'
                     }`}
                   >
                     {remainingTodayTasks}
@@ -857,8 +907,8 @@ export function App() {
                 onClick={() => setSideTab('plans')}
                 className={`flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-2xl text-xs font-extrabold transition-all btn-cozy ${
                   sideTab === 'plans'
-                    ? 'bg-[#947BD3] text-white shadow-xs'
-                    : 'text-[#6E5646] hover:bg-white/70'
+                    ? 'bg-[#947BD3] dark:bg-[#A682FA] text-white shadow-xs'
+                    : 'text-[#6E5646] dark:text-[#B9ACCB] hover:bg-white/70 dark:hover:bg-[#252030]'
                 }`}
               >
                 <Sparkles className="w-4 h-4" />
@@ -895,14 +945,14 @@ export function App() {
       </main>
 
       {/* MOBILE BOTTOM NAVIGATION BAR */}
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#FFFDF9]/96 backdrop-blur-md border-t-2 border-[#EFE2D2] px-2 pt-2 pb-safe">
+      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#FFFDF9]/96 dark:bg-[#17141E]/95 backdrop-blur-md border-t-2 border-[#EFE2D2] dark:border-[#2B2536] px-2 pt-2 pb-safe">
         <div className="grid grid-cols-4 gap-1 max-w-lg mx-auto">
           {(
             [
-              ['calendar', 'Calendar', CalendarIcon, 'text-[#E87A5D]', 'bg-[#FFF0EB]'],
-              ['dog', 'Dog', PawPrint, 'text-[#B57B14]', 'bg-[#FFF8E6]'],
-              ['tasks', 'Tasks', CheckSquare, 'text-[#2D663E]', 'bg-[#EDF7F0]'],
-              ['plans', 'Plans', Sparkles, 'text-[#553D96]', 'bg-[#F4F0FC]'],
+              ['calendar', 'Calendar', CalendarIcon, 'text-[#E87A5D] dark:text-[#FF9E82]', 'bg-[#FFF0EB] dark:bg-[#F07D5E]/18'],
+              ['dog', 'Dog', PawPrint, 'text-[#B57B14] dark:text-[#FFD67A]', 'bg-[#FFF8E6] dark:bg-[#F2B53F]/18'],
+              ['tasks', 'Tasks', CheckSquare, 'text-[#2D663E] dark:text-[#7CEAB1]', 'bg-[#EDF7F0] dark:bg-[#3FC17E]/18'],
+              ['plans', 'Plans', Sparkles, 'text-[#553D96] dark:text-[#CEBAFF]', 'bg-[#F4F0FC] dark:bg-[#A682FA]/18'],
             ] as const
           ).map(([id, label, Icon, activeText, activeBg]) => {
             const active = mobileTab === id;
@@ -912,13 +962,13 @@ export function App() {
                 type="button"
                 onClick={() => setMobileTab(id)}
                 className={`relative flex flex-col items-center justify-center py-2 rounded-2xl transition-all btn-cozy ${
-                  active ? `${activeBg} ${activeText}` : 'text-[#8C705C]'
+                  active ? `${activeBg} ${activeText}` : 'text-[#8C705C] dark:text-[#9687A8]'
                 }`}
               >
                 <Icon className={`w-5 h-5 ${active ? 'stroke-[2.5]' : ''}`} />
                 <span className="text-[11px] font-extrabold mt-0.5">{label}</span>
                 {id === 'tasks' && remainingTodayTasks > 0 && (
-                  <span className="absolute top-1 right-4 w-4 h-4 rounded-full bg-[#E87A5D] text-white text-[10px] font-extrabold flex items-center justify-center">
+                  <span className="absolute top-1 right-4 w-4 h-4 rounded-full bg-[#E87A5D] dark:bg-[#F07D5E] text-white text-[10px] font-extrabold flex items-center justify-center">
                     {remainingTodayTasks}
                   </span>
                 )}
@@ -930,7 +980,7 @@ export function App() {
 
       {/* Cozy Toast Notification Banner */}
       {toast && (
-        <div className="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-[#3B2F2F] text-[#FFFBF5] text-sm font-bold shadow-xl flex items-center gap-2 animate-pop-in max-w-[92vw]">
+        <div className="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-[#3B2F2F] dark:bg-[#2A2438] text-[#FFFBF5] dark:text-[#FAF5FF] border border-transparent dark:border-[#493E60] text-sm font-bold shadow-xl flex items-center gap-2 animate-pop-in max-w-[92vw]">
           <Bell className="w-4 h-4 text-[#F2B84B] shrink-0" />
           <span>{toast}</span>
         </div>
