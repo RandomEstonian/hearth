@@ -1,0 +1,18 @@
+{
+  "name": "Hearth — Family Calendar & Dog Tracker",
+  "short_name": "Hearth",
+  "description": "Cozy family wall calendar, daily chores, long-term plans, and dog care tracker.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFBF5",
+  "theme_color": "#E87A5D",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/icons/hearth-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

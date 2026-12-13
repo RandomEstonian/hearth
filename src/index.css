@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Fredoka', 'Nunito', ui-rounded, system-ui, sans-serif;
+    --font-body: 'Nunito', ui-rounded, system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background-color: #FFFBF5;
+    color: #3B2F2F;
+    overscroll-behavior-y: none;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+/* Cozy warm subtle dot pattern for background texture */
+.bg-cozy-dots {
+  background-color: #FFFBF5;
+  background-image: radial-gradient(#F0E2D0 1.25px, transparent 1.25px);
+  background-size: 22px 22px;
+}
+
+/* Soft playful card shadow */
+.shadow-cozy {
+  box-shadow: 0 6px 24px -6px rgba(139, 94, 60, 0.10), 0 2px 6px -1px rgba(139, 94, 60, 0.05);
+}
+
+.shadow-cozy-sm {
+  box-shadow: 0 3px 12px -3px rgba(139, 94, 60, 0.09);
+}
+
+/* Tactile button bounce */
+.btn-cozy {
+  transition: transform 140ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 140ms ease, background-color 140ms ease;
+}
+.btn-cozy:active {
+  transform: scale(0.95);
+}
+
+/* Confetti & celebratory animations */
+@keyframes popIn {
+  0% {
+    transform: scale(0.75);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes floatUpFade {
+  0% {
+    transform: translateY(0) scale(0.8);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-48px) scale(1.25);
+    opacity: 0;
+  }
+}
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-6deg); }
+  75% { transform: rotate(6deg); }
+}
+
+.animate-pop-in {
+  animation: popIn 280ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.animate-float-up {
+  animation: floatUpFade 900ms ease-out forwards;
+}
+
+.animate-wiggle {
+  animation: wiggle 360ms ease-in-out;
+}
+
+/* Warm subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #E5D3BE;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #D4BCA2;
+}
+
+/* Safe area bottom padding for Android gesture bars */
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
