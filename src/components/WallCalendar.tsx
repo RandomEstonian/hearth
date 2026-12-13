@@ -9,6 +9,9 @@ import {
   PawPrint,
   CheckCircle2,
   X,
+  Gift,
+  ExternalLink,
+  Repeat,
 } from 'lucide-react';
 import {
   CalendarEvent,
@@ -21,6 +24,7 @@ import {
 import {
   buildMonthGrid,
   buildWeekGrid,
+  doesEventOccurOnDate,
   formatLongDate,
   formatTime12h,
   isTaskScheduledForDate,
@@ -106,9 +110,10 @@ export const WallCalendar: React.FC<WallCalendarProps> = ({
   const getItemsForDay = (dateKey: string): UnifiedCalItem[] => {
     const items: UnifiedCalItem[] = [];
 
-    // 1. Calendar Events
+    // 1. Calendar Events (including yearly recurring birthdays!)
     for (const ev of events) {
-      if (ev.date !== dateKey) continue;
+      const isYearly = Boolean(ev.repeatYearly || ev.eventType === 'birthday');
+      if (!doesEventOccurOnDate(ev.date, dateKey, isYearly)) continue;
       if (
         filterMemberId !== 'all' &&
         ev.memberIds.length > 0 &&
@@ -116,18 +121,20 @@ export const WallCalendar: React.FC<WallCalendarProps> = ({
       ) {
         continue;
       }
+      const isBirthday = ev.eventType === 'birthday';
       const primaryMember = ev.memberIds[0] ? memberMap.get(ev.memberIds[0]) : undefined;
-      const colorKey =
-        ev.memberIds.length > 1
+      const colorKey = isBirthday
+        ? 'berry'
+        : ev.memberIds.length > 1
           ? 'coral'
           : primaryMember
             ? primaryMember.color
             : 'coral';
       items.push({
-        id: ev.id,
+        id: isYearly ? `${ev.id}-${dateKey}` : ev.id,
         kind: 'event',
         title: ev.title,
-        emoji: ev.emoji || '📅',
+        emoji: ev.emoji || (isBirthday ? '🎂' : '📅'),
         timeLabel: ev.allDay ? undefined : formatTime12h(ev.startTime),
         colorKey,
         memberIds: ev.memberIds,
@@ -406,6 +413,8 @@ export const WallCalendar: React.FC<WallCalendarProps> = ({
                   <div className="space-y-1 flex-1 overflow-hidden">
                     {items.slice(0, maxVisible).map((item) => {
                       const c = COZY_COLORS[item.colorKey];
+                      const isBday = item.rawEvent?.eventType === 'birthday';
+                      const hasGift = Boolean(item.rawEvent?.giftLink);
                       return (
                         <div
                           key={item.id}
@@ -418,7 +427,11 @@ export const WallCalendar: React.FC<WallCalendarProps> = ({
                           className={`px-1.5 py-0.5 rounded-lg text-[11px] sm:text-xs font-bold truncate border flex items-center gap-1 transition-transform hover:scale-[1.02] ${c.bgSoft} ${c.text} ${c.border} ${
                             item.completed ? 'line-through opacity-60' : ''
                           }`}
-                          title={item.title}
+                          title={
+                            isBday
+                              ? `${item.title} · ${hasGift ? 'Gift link added ✓' : 'No gift link yet'}`
+                              : item.title
+                          }
                         >
                           <span className="shrink-0">{item.emoji}</span>
                           {item.timeLabel && (
@@ -426,7 +439,19 @@ export const WallCalendar: React.FC<WallCalendarProps> = ({
                               {item.timeLabel.replace(' AM', 'a').replace(' PM', 'p')}
                             </span>
                           )}
-                          <span className="truncate">{item.title}</span>
+                          <span className="truncate flex-1">{item.title}</span>
+                          {isBday && (
+                            <span
+                              className={`shrink-0 px-1 rounded text-[9px] font-extrabold leading-tight ${
+                                hasGift
+                                  ? 'bg-[#63A375] dark:bg-[#3FC17E] text-white dark:text-[#0B1E14]'
+                                  : 'bg-[#FFF0D6] dark:bg-[#F2B53F]/25 text-[#8C5E0B] dark:text-[#FFD67A]'
+                              }`}
+                              title={hasGift ? 'Gift link added' : 'No gift link yet'}
+                            >
+                              {hasGift ? '🎁✓' : '🎁?'}
+                            </span>
+                          )}
                         </div>
                       );
                     })}
@@ -496,6 +521,8 @@ export const WallCalendar: React.FC<WallCalendarProps> = ({
                   ) : (
                     items.map((item) => {
                       const c = COZY_COLORS[item.colorKey];
+                      const isBday = item.rawEvent?.eventType === 'birthday';
+                      const giftUrl = item.rawEvent?.giftLink;
                       return (
                         <button
                           key={item.id}
@@ -517,6 +544,21 @@ export const WallCalendar: React.FC<WallCalendarProps> = ({
                                 <div className="text-[11px] font-semibold opacity-80 mt-0.5 flex items-center gap-1">
                                   <Clock className="w-3 h-3" />
                                   {item.timeLabel}
+                                </div>
+                              )}
+                              {isBday && (
+                                <div className="mt-1.5 flex flex-wrap items-center gap-1">
+                                  {giftUrl ? (
+                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#EDF7F0] dark:bg-[#3FC17E]/20 text-[#2D663E] dark:text-[#7CEAB1] text-[10px] font-extrabold">
+                                      <Gift className="w-2.5 h-2.5" />
+                                      Gift linked ✓
+                                    </span>
+                                  ) : (
+                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FFF8E6] dark:bg-[#F2B53F]/20 text-[#8C5E0B] dark:text-[#FFD67A] text-[10px] font-extrabold">
+                                      <Gift className="w-2.5 h-2.5" />
+                                      No gift yet
+                                    </span>
+                                  )}
                                 </div>
                               )}
                               {item.kind === 'plan' && (
@@ -584,18 +626,26 @@ export const WallCalendar: React.FC<WallCalendarProps> = ({
                 <div className="space-y-2.5">
                   {selectedDayItems.map((item) => {
                     const c = COZY_COLORS[item.colorKey];
+                    const isBday = item.rawEvent?.eventType === 'birthday';
+                    const giftUrl = item.rawEvent?.giftLink;
                     return (
                       <div
                         key={item.id}
                         className={`p-3.5 rounded-2xl border-2 flex items-start justify-between gap-3 ${c.bgSoft} ${c.border}`}
                       >
-                        <div className="flex items-start gap-2.5 min-w-0">
+                        <div className="flex items-start gap-2.5 min-w-0 flex-1">
                           <span className="text-2xl leading-none">{item.emoji}</span>
-                          <div className="min-w-0">
+                          <div className="min-w-0 flex-1">
                             <div className={`font-bold text-sm sm:text-base ${c.text}`}>
                               {item.title}
                             </div>
                             <div className="flex flex-wrap items-center gap-2 mt-1 text-xs font-semibold text-[#6E5646] dark:text-[#C4B7D1]">
+                              {isBday && (
+                                <span className="inline-flex items-center gap-1">
+                                  <Repeat className="w-3.5 h-3.5" />
+                                  Yearly Birthday
+                                </span>
+                              )}
                               {item.timeLabel && (
                                 <span className="inline-flex items-center gap-1">
                                   <Clock className="w-3.5 h-3.5" />
@@ -621,6 +671,35 @@ export const WallCalendar: React.FC<WallCalendarProps> = ({
                                 </span>
                               )}
                             </div>
+
+                            {/* Birthday Gift Link Status & Action */}
+                            {isBday && (
+                              <div className="mt-2 flex flex-wrap items-center gap-2">
+                                {giftUrl ? (
+                                  <>
+                                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EDF7F0] dark:bg-[#3FC17E]/20 border border-[#BCE0C6] dark:border-[#3FC17E]/45 text-[11px] font-extrabold text-[#2D663E] dark:text-[#7CEAB1]">
+                                      <Gift className="w-3 h-3" />
+                                      Gift link ready
+                                    </span>
+                                    <a
+                                      href={giftUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#D66B92] dark:bg-[#F0689F] text-white text-[11px] font-bold hover:brightness-105 btn-cozy"
+                                    >
+                                      Open Gift Link
+                                      <ExternalLink className="w-3 h-3" />
+                                    </a>
+                                  </>
+                                ) : (
+                                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFF8E6] dark:bg-[#F2B53F]/20 border border-[#F3D89B] dark:border-[#F2B53F]/45 text-[11px] font-extrabold text-[#8C5E0B] dark:text-[#FFD67A]">
+                                    <Gift className="w-3 h-3" />
+                                    No gift link added yet
+                                  </span>
+                                )}
+                              </div>
+                            )}
+
                             {item.rawEvent?.notes && (
                               <p className="text-xs text-[#7A6252] dark:text-[#B4A6C4] mt-1.5">
                                 {item.rawEvent.notes}
@@ -638,7 +717,7 @@ export const WallCalendar: React.FC<WallCalendarProps> = ({
                             }}
                             className="shrink-0 px-3 py-1.5 rounded-xl bg-white/80 dark:bg-[#262133] hover:bg-white dark:hover:bg-[#332C44] text-xs font-bold text-[#5C4738] dark:text-[#EAE2F2] border border-[#EADBC8] dark:border-[#3D3652]"
                           >
-                            Edit
+                            {isBday && !giftUrl ? 'Add Gift' : 'Edit'}
                           </button>
                         )}
                         {item.rawPlan && (

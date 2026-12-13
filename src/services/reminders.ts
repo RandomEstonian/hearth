@@ -3,6 +3,7 @@ import {
   diffDays,
   formatTime12h,
   fromDateKey,
+  getNextYearlyOccurrence,
   isInQuietHours,
   isTaskScheduledForDate,
   todayKey,
@@ -83,19 +84,21 @@ export function evaluateDueReminders(
   const today = todayKey();
   const nowMs = now.getTime();
 
-  // 1. Calendar events with reminders enabled
+  // 1. Calendar events with reminders enabled (supports yearly recurring birthdays!)
   for (const ev of data.events) {
     if (ev.reminderMinutes === null || ev.reminderMinutes === undefined) continue;
-    const key = `evt:${ev.id}:${ev.date}:${ev.startTime || 'allday'}:${ev.reminderMinutes}`;
+    const isYearly = Boolean(ev.repeatYearly || ev.eventType === 'birthday');
+    const occurrenceDate = isYearly ? getNextYearlyOccurrence(ev.date, today) : ev.date;
+    const key = `evt:${ev.id}:${occurrenceDate}:${ev.startTime || 'allday'}:${ev.reminderMinutes}`;
     if (fired.has(key)) continue;
 
     let targetMs: number;
     if (ev.allDay || !ev.startTime) {
-      const dt = fromDateKey(ev.date);
+      const dt = fromDateKey(occurrenceDate);
       dt.setHours(9, 0, 0, 0); // 9:00 AM local for all-day events
       targetMs = dt.getTime() - ev.reminderMinutes * 60000;
     } else {
-      const dt = fromDateKey(ev.date);
+      const dt = fromDateKey(occurrenceDate);
       const [h, m] = ev.startTime.split(':').map(Number);
       dt.setHours(h || 0, m || 0, 0, 0);
       targetMs = dt.getTime() - ev.reminderMinutes * 60000;
@@ -104,13 +107,19 @@ export function evaluateDueReminders(
     // Fire if within the past 20 minutes up to now (so stale old events don't spam on reload)
     const deltaMs = nowMs - targetMs;
     if (deltaMs >= 0 && deltaMs <= 20 * 60 * 1000) {
+      const isBday = ev.eventType === 'birthday';
+      const giftNote = isBday
+        ? ev.giftLink
+          ? ' · Gift link saved 🎁'
+          : ' · No gift link added yet'
+        : '';
       due.push({
         key,
-        emoji: ev.emoji || '📅',
-        title: `${ev.emoji || '📅'} Upcoming: ${ev.title}`,
+        emoji: ev.emoji || (isBday ? '🎂' : '📅'),
+        title: `${ev.emoji || (isBday ? '🎂' : '📅')} ${isBday ? 'Birthday' : 'Upcoming'}: ${ev.title}`,
         body: ev.allDay
-          ? `Scheduled for ${ev.date === today ? 'today' : ev.date}`
-          : `Starts at ${formatTime12h(ev.startTime)}`,
+          ? `Scheduled for ${occurrenceDate === today ? 'today' : occurrenceDate}${giftNote}`
+          : `Starts at ${formatTime12h(ev.startTime)}${giftNote}`,
       });
     }
   }

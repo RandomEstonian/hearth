@@ -81,6 +81,21 @@ function inQuietHours(start: string, end: string, hour: number, minute: number):
   return s <= e ? cur >= s && cur < e : cur >= s || cur < e;
 }
 
+function isLeapYear(year: number): boolean {
+  return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+}
+
+function getNextYearlyDate(eventDateKey: string, refDateKey: string): string {
+  const [, evM, evD] = eventDateKey.split('-').map(Number);
+  const [refY] = refDateKey.split('-').map(Number);
+  const build = (y: number) => {
+    const d = evM === 2 && evD === 29 && !isLeapYear(y) ? 28 : evD;
+    return `${y}-${String(evM).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  };
+  const thisY = build(refY);
+  return thisY >= refDateKey ? thisY : build(refY + 1);
+}
+
 function format12h(time24?: string): string {
   if (!time24) return '';
   const [hStr, mStr] = time24.split(':');
@@ -129,10 +144,14 @@ Deno.serve(async (req) => {
 
       const notifications: { key: string; title: string; body: string }[] = [];
 
-      // 1. Upcoming Calendar Events
+      // 1. Upcoming Calendar Events (supports yearly recurring birthdays!)
       for (const ev of data.events || []) {
         if (ev.reminderMinutes === null || ev.reminderMinutes === undefined) continue;
-        const daysAway = diffDaysKeys(clock.dateKey, ev.date);
+        const isYearly = Boolean(ev.repeatYearly || ev.eventType === 'birthday');
+        const occurrenceDate = isYearly
+          ? getNextYearlyDate(ev.date, clock.dateKey)
+          : ev.date;
+        const daysAway = diffDaysKeys(clock.dateKey, occurrenceDate);
         const eventMins = ev.allDay || !ev.startTime
           ? 9 * 60
           : Number(ev.startTime.split(':')[0]) * 60 + Number(ev.startTime.split(':')[1] || 0);
@@ -141,12 +160,18 @@ Deno.serve(async (req) => {
 
         // Trigger within a 15-minute window after the reminder time
         if (deltaSinceTrigger >= 0 && deltaSinceTrigger <= 15) {
+          const isBday = ev.eventType === 'birthday';
+          const giftNote = isBday
+            ? ev.giftLink
+              ? ' · Gift link saved 🎁'
+              : ' · No gift link added yet'
+            : '';
           notifications.push({
-            key: `${h.code}:evt:${ev.id}:${ev.date}:${ev.startTime || 'allday'}:${ev.reminderMinutes}`,
-            title: `${ev.emoji || '📅'} Upcoming: ${ev.title}`,
+            key: `${h.code}:evt:${ev.id}:${occurrenceDate}:${ev.startTime || 'allday'}:${ev.reminderMinutes}`,
+            title: `${ev.emoji || (isBday ? '🎂' : '📅')} ${isBday ? 'Birthday' : 'Upcoming'}: ${ev.title}`,
             body: ev.allDay
-              ? `On your family calendar for ${daysAway === 0 ? 'today' : ev.date}`
-              : `Starts at ${format12h(ev.startTime)}`,
+              ? `On your family calendar for ${daysAway === 0 ? 'today' : occurrenceDate}${giftNote}`
+              : `Starts at ${format12h(ev.startTime)}${giftNote}`,
           });
         }
       }

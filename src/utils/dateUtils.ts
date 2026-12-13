@@ -191,3 +191,52 @@ export function isInQuietHours(quietStart: string, quietEnd: string, now = new D
   // Overnight quiet hours (e.g. 22:00 to 07:00)
   return currentMins >= startMins || currentMins < endMins;
 }
+
+export function isLeapYear(year: number): boolean {
+  return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+}
+
+/**
+ * Checks whether an event falls on a specific dateKey (YYYY-MM-DD),
+ * supporting yearly recurring events (such as birthdays) including Feb 29 -> Feb 28 in non-leap years.
+ */
+export function doesEventOccurOnDate(
+  eventDateKey: string,
+  targetDateKey: string,
+  repeatYearly?: boolean
+): boolean {
+  if (!repeatYearly) return eventDateKey === targetDateKey;
+  const [, evM, evD] = eventDateKey.split('-').map(Number);
+  const [tY, tM, tD] = targetDateKey.split('-').map(Number);
+  if (evM === 2 && evD === 29 && !isLeapYear(tY)) {
+    return tM === 2 && tD === 28;
+  }
+  return evM === tM && evD === tD;
+}
+
+/**
+ * Returns the next (or today's) occurrence dateKey (YYYY-MM-DD) for a yearly recurring event.
+ */
+export function getNextYearlyOccurrence(eventDateKey: string, referenceDateKey = todayKey()): string {
+  const [, evM, evD] = eventDateKey.split('-').map(Number);
+  const [refY] = referenceDateKey.split('-').map(Number);
+
+  const buildForYear = (year: number): string => {
+    const day = evM === 2 && evD === 29 && !isLeapYear(year) ? 28 : evD;
+    return `${year}-${String(evM).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  };
+
+  const thisYearKey = buildForYear(refY);
+  if (thisYearKey >= referenceDateKey) return thisYearKey;
+  return buildForYear(refY + 1);
+}
+
+/**
+ * Normalizes a pasted gift URL so non-tech-savvy users can paste "amazon.com/..." without https://.
+ */
+export function normalizeGiftUrl(raw?: string): string | undefined {
+  const trimmed = (raw || '').trim();
+  if (!trimmed) return undefined;
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return `https://${trimmed}`;
+}

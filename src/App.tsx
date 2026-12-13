@@ -348,7 +348,15 @@ export function App() {
       };
       return { ...prev, events: [...prev.events, created] };
     });
-    showToast(evInput.id ? 'Updated calendar event! ✨' : 'Added to family calendar! 📅');
+    showToast(
+      evInput.id
+        ? evInput.eventType === 'birthday'
+          ? 'Updated yearly birthday! 🎂'
+          : 'Updated calendar event! ✨'
+        : evInput.eventType === 'birthday'
+          ? 'Added yearly birthday to family calendar! 🎂'
+          : 'Added to family calendar! 📅'
+    );
   };
 
   const handleDeleteEvent = (id: string) => {

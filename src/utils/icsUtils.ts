@@ -92,6 +92,10 @@ export function parseIcsToEvents(icsText: string, defaultMemberIds: string[] = [
       const end = cur.DTEND ? parseIcsDate(cur.DTEND) : null;
       const summary = cur.SUMMARY ? unescapeIcs(cur.SUMMARY) : '';
       if (start && summary) {
+        const isYearly = (cur.RRULE || '').toUpperCase().includes('FREQ=YEARLY');
+        const looksLikeBirthday =
+          summary.toLowerCase().includes('birthday') ||
+          summary.toLowerCase().includes('bday');
         events.push({
           id: `ics-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
           title: summary,
@@ -102,7 +106,10 @@ export function parseIcsToEvents(icsText: string, defaultMemberIds: string[] = [
           allDay: start.allDay,
           memberIds: defaultMemberIds,
           notes: cur.DESCRIPTION ? unescapeIcs(cur.DESCRIPTION) : undefined,
-          reminderMinutes: 30,
+          reminderMinutes: looksLikeBirthday ? 10080 : 30,
+          eventType: looksLikeBirthday ? 'birthday' : 'event',
+          repeatYearly: isYearly || looksLikeBirthday,
+          giftLink: cur.URL ? cur.URL.trim() : undefined,
           source: 'ics',
           icsUid: cur.UID,
         });
@@ -117,7 +124,7 @@ export function parseIcsToEvents(icsText: string, defaultMemberIds: string[] = [
     const rawKey = line.slice(0, colonIdx).toUpperCase();
     const baseKey = rawKey.split(';')[0];
     const value = line.slice(colonIdx + 1);
-    if (['DTSTART', 'DTEND', 'SUMMARY', 'DESCRIPTION', 'UID'].includes(baseKey)) {
+    if (['DTSTART', 'DTEND', 'SUMMARY', 'DESCRIPTION', 'UID', 'RRULE', 'URL'].includes(baseKey)) {
       cur[baseKey] = value;
     }
   }
@@ -164,7 +171,18 @@ export function exportToIcs(
       lines.push(`DTEND:${formatYmd(ev.date)}T${et}`);
     }
     lines.push(`SUMMARY:${escapeIcs(`${ev.emoji} ${ev.title}`)}`);
-    if (ev.notes) lines.push(`DESCRIPTION:${escapeIcs(ev.notes)}`);
+    if (ev.repeatYearly || ev.eventType === 'birthday') {
+      lines.push('RRULE:FREQ=YEARLY');
+    }
+    const descParts: string[] = [];
+    if (ev.notes) descParts.push(ev.notes);
+    if (ev.giftLink) {
+      descParts.push(`Gift link: ${ev.giftLink}`);
+      lines.push(`URL:${ev.giftLink}`);
+    }
+    if (descParts.length > 0) {
+      lines.push(`DESCRIPTION:${escapeIcs(descParts.join('\n'))}`);
+    }
     lines.push('END:VEVENT');
   }
 

@@ -26,7 +26,9 @@ export interface HouseholdMember {
   notifications?: MemberNotificationPrefs;
 }
 
-export type ReminderLeadOption = null | 0 | 15 | 30 | 60 | 1440; // null=off, 0=at time, 15m, 30m, 1h, 1 day
+export type ReminderLeadOption = null | 0 | 15 | 30 | 60 | 1440 | 4320 | 10080; // null=off, 0=at time, 15m, 30m, 1h, 1d, 3d, 1w
+
+export type CalendarEventType = 'event' | 'birthday';
 
 export interface CalendarEvent {
   id: string;
@@ -39,6 +41,9 @@ export interface CalendarEvent {
   memberIds: string[]; // empty or ['family'] = Whole Family
   notes?: string;
   reminderMinutes: ReminderLeadOption;
+  eventType?: CalendarEventType;
+  repeatYearly?: boolean;
+  giftLink?: string;
   source?: 'local' | 'ics';
   icsUid?: string;
 }

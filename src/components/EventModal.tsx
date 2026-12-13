@@ -1,12 +1,23 @@
 import React, { useState, useEffect } from 'react';
-import { X, Bell, Trash2, Clock, Calendar as CalendarIcon } from 'lucide-react';
+import {
+  X,
+  Bell,
+  Trash2,
+  Clock,
+  Calendar as CalendarIcon,
+  Gift,
+  Repeat,
+  ExternalLink,
+  CheckCircle2,
+} from 'lucide-react';
 import {
   CalendarEvent,
+  CalendarEventType,
   COZY_COLORS,
   HouseholdMember,
   ReminderLeadOption,
 } from '../types/hearth';
-import { todayKey } from '../utils/dateUtils';
+import { normalizeGiftUrl, todayKey } from '../utils/dateUtils';
 
 interface EventModalProps {
   isOpen: boolean;
@@ -18,7 +29,7 @@ interface EventModalProps {
   onDelete?: (id: string) => void;
 }
 
-const EVENT_EMOJIS = ['📅', '🍝', '🎾', '🦷', '🍿', '🎂', '🩺', '✈️', '🚗', '🏡', '🎉', '🐶', '🛒', '💼', '💐', '☀️'];
+const EVENT_EMOJIS = ['📅', '🍝', '🎾', '🦷', '🍿', '🎂', '🎁', '🎈', '🩺', '✈️', '🚗', '🏡', '🎉', '🐶', '🛒', '💐'];
 
 const REMINDER_OPTIONS: { value: string; lead: ReminderLeadOption; label: string }[] = [
   { value: 'none', lead: null, label: 'No reminder' },
@@ -27,6 +38,8 @@ const REMINDER_OPTIONS: { value: string; lead: ReminderLeadOption; label: string
   { value: '30', lead: 30, label: '30 minutes before' },
   { value: '60', lead: 60, label: '1 hour before' },
   { value: '1440', lead: 1440, label: '1 day before' },
+  { value: '4320', lead: 4320, label: '3 days before' },
+  { value: '10080', lead: 10080, label: '1 week before' },
 ];
 
 export const EventModal: React.FC<EventModalProps> = ({
@@ -38,6 +51,7 @@ export const EventModal: React.FC<EventModalProps> = ({
   onSave,
   onDelete,
 }) => {
+  const [eventType, setEventType] = useState<CalendarEventType>('event');
   const [title, setTitle] = useState('');
   const [emoji, setEmoji] = useState('📅');
   const [date, setDate] = useState(initialDate || todayKey());
@@ -47,20 +61,25 @@ export const EventModal: React.FC<EventModalProps> = ({
   const [memberIds, setMemberIds] = useState<string[]>([]);
   const [notes, setNotes] = useState('');
   const [reminderMinutes, setReminderMinutes] = useState<ReminderLeadOption>(30);
+  const [giftLink, setGiftLink] = useState('');
 
   useEffect(() => {
     if (!isOpen) return;
     if (editingEvent) {
+      const isBday = editingEvent.eventType === 'birthday';
+      setEventType(isBday ? 'birthday' : 'event');
       setTitle(editingEvent.title);
-      setEmoji(editingEvent.emoji || '📅');
+      setEmoji(editingEvent.emoji || (isBday ? '🎂' : '📅'));
       setDate(editingEvent.date);
       setAllDay(editingEvent.allDay);
       setStartTime(editingEvent.startTime || '10:00');
       setEndTime(editingEvent.endTime || '11:00');
       setMemberIds(editingEvent.memberIds || []);
       setNotes(editingEvent.notes || '');
-      setReminderMinutes(editingEvent.reminderMinutes ?? 30);
+      setReminderMinutes(editingEvent.reminderMinutes ?? (isBday ? 10080 : 30));
+      setGiftLink(editingEvent.giftLink || '');
     } else {
+      setEventType('event');
       setTitle('');
       setEmoji('📅');
       setDate(initialDate || todayKey());
@@ -70,10 +89,31 @@ export const EventModal: React.FC<EventModalProps> = ({
       setMemberIds(members.filter((m) => m.kind === 'person').map((m) => m.id));
       setNotes('');
       setReminderMinutes(30);
+      setGiftLink('');
     }
   }, [isOpen, editingEvent, initialDate, members]);
 
   if (!isOpen) return null;
+
+  const isBirthday = eventType === 'birthday';
+  const normalizedGift = normalizeGiftUrl(giftLink);
+
+  const handleSwitchType = (nextType: CalendarEventType) => {
+    setEventType(nextType);
+    if (nextType === 'birthday') {
+      if (emoji === '📅') setEmoji('🎂');
+      setAllDay(true);
+      if (reminderMinutes === 30 || reminderMinutes === 15 || reminderMinutes === 60) {
+        setReminderMinutes(10080); // 1 week before so there's time for gifts!
+      }
+    } else {
+      if (emoji === '🎂') setEmoji('📅');
+      if (!editingEvent) {
+        setAllDay(false);
+        if (reminderMinutes === 10080) setReminderMinutes(30);
+      }
+    }
+  };
 
   const toggleMember = (id: string) => {
     setMemberIds((prev) =>
@@ -86,6 +126,9 @@ export const EventModal: React.FC<EventModalProps> = ({
     if (!title.trim()) return;
     onSave({
       id: editingEvent?.id,
+      eventType,
+      repeatYearly: isBirthday ? true : editingEvent?.repeatYearly || false,
+      giftLink: isBirthday ? normalizedGift : undefined,
       title: title.trim(),
       emoji,
       date,
@@ -111,11 +154,23 @@ export const EventModal: React.FC<EventModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 bg-[#FFF4E8] dark:bg-[#251F33] border-b border-[#F0E4D4] dark:border-[#342D45]">
+        <div
+          className={`flex items-center justify-between px-6 py-4 border-b border-[#F0E4D4] dark:border-[#342D45] transition-colors ${
+            isBirthday
+              ? 'bg-[#FDF0F5] dark:bg-[#F0689F]/15'
+              : 'bg-[#FFF4E8] dark:bg-[#251F33]'
+          }`}
+        >
           <div className="flex items-center gap-2.5">
             <span className="text-2xl">{emoji}</span>
             <h2 className="text-xl font-bold text-[#3B2F2F] dark:text-[#FAF5FF]">
-              {editingEvent ? 'Edit Event' : 'Add to Family Calendar'}
+              {editingEvent
+                ? isBirthday
+                  ? 'Edit Birthday'
+                  : 'Edit Event'
+                : isBirthday
+                  ? 'Add a Birthday'
+                  : 'Add to Family Calendar'}
             </h2>
           </div>
           <button
@@ -130,10 +185,50 @@ export const EventModal: React.FC<EventModalProps> = ({
 
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-5 overflow-y-auto">
+          {/* Event Type Toggle: Regular Event vs Birthday */}
+          <div>
+            <label className="block text-sm font-bold text-[#5C4738] dark:text-[#D9CCE6] mb-1.5">
+              Event Type
+            </label>
+            <div className="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-[#FAF3EB] dark:bg-[#15121C] border border-[#EADBC8] dark:border-[#342D45]">
+              <button
+                type="button"
+                onClick={() => handleSwitchType('event')}
+                className={`py-2.5 px-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all btn-cozy ${
+                  !isBirthday
+                    ? 'bg-white dark:bg-[#2B253B] text-[#3B2F2F] dark:text-[#FAF5FF] shadow-xs'
+                    : 'text-[#7A6252] dark:text-[#A697B8] hover:text-[#3B2F2F] dark:hover:text-white'
+                }`}
+              >
+                <span>📅</span>
+                <span>Regular Event</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSwitchType('birthday')}
+                className={`py-2.5 px-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all btn-cozy ${
+                  isBirthday
+                    ? 'bg-[#D66B92] dark:bg-[#F0689F] text-white shadow-xs'
+                    : 'text-[#7A6252] dark:text-[#A697B8] hover:text-[#3B2F2F] dark:hover:text-white'
+                }`}
+              >
+                <span>🎂</span>
+                <span>Birthday</span>
+              </button>
+            </div>
+
+            {isBirthday && (
+              <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FDF0F5] dark:bg-[#F0689F]/18 border border-[#F2C2D4] dark:border-[#F0689F]/40 text-xs font-extrabold text-[#8F2E52] dark:text-[#FFA3C8]">
+                <Repeat className="w-3.5 h-3.5" />
+                Repeats automatically every year on this date!
+              </div>
+            )}
+          </div>
+
           {/* Title */}
           <div>
             <label className="block text-sm font-bold text-[#5C4738] dark:text-[#D9CCE6] mb-1.5">
-              What’s happening?
+              {isBirthday ? 'Whose birthday is it?' : 'What’s happening?'}
             </label>
             <input
               type="text"
@@ -141,10 +236,56 @@ export const EventModal: React.FC<EventModalProps> = ({
               autoFocus
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g., Dinner at Grandma’s, Vet Visit, Movie Night..."
+              placeholder={
+                isBirthday
+                  ? 'e.g., Mom’s Birthday, Jake’s Birthday...'
+                  : 'e.g., Dinner at Grandma’s, Vet Visit, Movie Night...'
+              }
               className="w-full px-4 py-3 text-base rounded-2xl bg-white dark:bg-[#262133] border-2 border-[#EADBC8] dark:border-[#3A324D] text-[#3B2F2F] dark:text-[#FAF5FF] placeholder:text-[#A38E7D] dark:placeholder:text-[#7F7294] focus:border-[#E87A5D] dark:focus:border-[#F07D5E] focus:outline-none transition-colors"
             />
           </div>
+
+          {/* Gift Link Card (Birthday only!) */}
+          {isBirthday && (
+            <div className="p-4 rounded-2xl bg-[#FDF0F5] dark:bg-[#F0689F]/12 border-2 border-[#F2C2D4] dark:border-[#F0689F]/38 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <label className="flex items-center gap-1.5 text-sm font-bold text-[#8F2E52] dark:text-[#FFA3C8]">
+                  <Gift className="w-4 h-4" />
+                  Gift Link (optional)
+                </label>
+                {normalizedGift ? (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#EDF7F0] dark:bg-[#3FC17E]/20 border border-[#BCE0C6] dark:border-[#3FC17E]/45 text-[11px] font-extrabold text-[#2D663E] dark:text-[#7CEAB1]">
+                    <CheckCircle2 className="w-3 h-3" />
+                    Gift link added
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FFF8E6] dark:bg-[#F2B53F]/20 border border-[#F3D89B] dark:border-[#F2B53F]/45 text-[11px] font-extrabold text-[#8C5E0B] dark:text-[#FFD67A]">
+                    No gift link yet
+                  </span>
+                )}
+              </div>
+
+              <input
+                type="text"
+                value={giftLink}
+                onChange={(e) => setGiftLink(e.target.value)}
+                placeholder="Paste Amazon, Etsy, or store gift link..."
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#1B1823] border-2 border-[#F2C2D4] dark:border-[#F0689F]/40 text-sm font-semibold text-[#3B2F2F] dark:text-[#FAF5FF] placeholder:text-[#A38E7D] dark:placeholder:text-[#7F7294] focus:border-[#D66B92] dark:focus:border-[#F0689F] focus:outline-none"
+              />
+
+              {normalizedGift && (
+                <a
+                  href={normalizedGift}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#8F2E52] dark:text-[#FFA3C8] hover:underline"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  Test / Open gift link
+                </a>
+              )}
+            </div>
+          )}
 
           {/* Emoji Picker */}
           <div>
@@ -174,7 +315,7 @@ export const EventModal: React.FC<EventModalProps> = ({
             <div>
               <label className="flex items-center gap-1.5 text-sm font-bold text-[#5C4738] dark:text-[#D9CCE6] mb-1.5">
                 <CalendarIcon className="w-4 h-4 text-[#E87A5D] dark:text-[#FF8E70]" />
-                Date
+                {isBirthday ? 'Birthday Date' : 'Date'}
               </label>
               <input
                 type="date"
@@ -279,13 +420,17 @@ export const EventModal: React.FC<EventModalProps> = ({
           {/* Notes */}
           <div>
             <label className="block text-sm font-bold text-[#5C4738] dark:text-[#D9CCE6] mb-1.5">
-              Helpful notes (optional)
+              {isBirthday ? 'Gift ideas or party notes (optional)' : 'Helpful notes (optional)'}
             </label>
             <textarea
               rows={2}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Address, what to bring, confirmation number..."
+              placeholder={
+                isBirthday
+                  ? 'Clothing size, favorite cake, gift ideas...'
+                  : 'Address, what to bring, confirmation number...'
+              }
               className="w-full px-4 py-2.5 rounded-2xl bg-white dark:bg-[#262133] border-2 border-[#EADBC8] dark:border-[#3A324D] text-[#3B2F2F] dark:text-[#FAF5FF] placeholder:text-[#A38E7D] dark:placeholder:text-[#7F7294] focus:border-[#E87A5D] dark:focus:border-[#F07D5E] focus:outline-none resize-none text-sm"
             />
           </div>
@@ -318,9 +463,17 @@ export const EventModal: React.FC<EventModalProps> = ({
               </button>
               <button
                 type="submit"
-                className="px-6 py-2.5 rounded-2xl text-sm font-bold text-white bg-[#E87A5D] dark:bg-[#F07D5E] hover:bg-[#DC6A4C] dark:hover:bg-[#FF8C6E] shadow-cozy-sm btn-cozy"
+                className={`px-6 py-2.5 rounded-2xl text-sm font-bold text-white shadow-cozy-sm btn-cozy ${
+                  isBirthday
+                    ? 'bg-[#D66B92] dark:bg-[#F0689F] hover:bg-[#C35A81] dark:hover:bg-[#FF7CB0]'
+                    : 'bg-[#E87A5D] dark:bg-[#F07D5E] hover:bg-[#DC6A4C] dark:hover:bg-[#FF8C6E]'
+                }`}
               >
-                {editingEvent ? 'Save Changes' : 'Add to Calendar'}
+                {editingEvent
+                  ? 'Save Changes'
+                  : isBirthday
+                    ? 'Save Yearly Birthday'
+                    : 'Add to Calendar'}
               </button>
             </div>
           </div>

@@ -3,9 +3,12 @@ import {
   addDays,
   buildMonthGrid,
   computeFamilyStreak,
+  doesEventOccurOnDate,
   formatCountdown,
+  getNextYearlyOccurrence,
   isInQuietHours,
   isTaskScheduledForDate,
+  normalizeGiftUrl,
   todayKey,
 } from './dateUtils';
 import { exportToIcs, parseIcsToEvents } from './icsUtils';
@@ -121,5 +124,47 @@ describe('cloudConfig (Phase 2)', () => {
   it('builds shareable family invite links with home parameter', () => {
     const link = buildInviteLink('sunny-paws-4821');
     expect(link).toContain('?home=SUNNY-PAWS-4821');
+  });
+});
+
+describe('birthdays (yearly recurrence & gift links)', () => {
+  it('repeats birthdays every year including Feb 29 -> Feb 28 in non-leap years', () => {
+    expect(doesEventOccurOnDate('1990-06-15', '2026-06-15', true)).toBe(true);
+    expect(doesEventOccurOnDate('1990-06-15', '2031-06-15', true)).toBe(true);
+    expect(doesEventOccurOnDate('1990-06-15', '2026-06-16', true)).toBe(false);
+    // Leap-day birthday in non-leap year 2026 vs leap year 2028
+    expect(doesEventOccurOnDate('1996-02-29', '2026-02-28', true)).toBe(true);
+    expect(doesEventOccurOnDate('1996-02-29', '2028-02-29', true)).toBe(true);
+    expect(getNextYearlyOccurrence('1990-01-05', '2026-12-13')).toBe('2027-01-05');
+  });
+
+  it('normalizes pasted gift links cleanly', () => {
+    expect(normalizeGiftUrl('amazon.com/dp/B0123')).toBe('https://amazon.com/dp/B0123');
+    expect(normalizeGiftUrl('https://etsy.com/item/1')).toBe('https://etsy.com/item/1');
+    expect(normalizeGiftUrl('   ')).toBeUndefined();
+  });
+
+  it('exports RRULE:FREQ=YEARLY and gift link in ICS', () => {
+    const ics = exportToIcs(
+      [
+        {
+          id: 'bday-1',
+          title: 'Mom Birthday',
+          emoji: '🎂',
+          date: '1965-05-10',
+          allDay: true,
+          memberIds: [],
+          reminderMinutes: 10080,
+          eventType: 'birthday',
+          repeatYearly: true,
+          giftLink: 'https://example.com/gift',
+        },
+      ],
+      [],
+      [],
+      'Our Cozy Home'
+    );
+    expect(ics).toContain('RRULE:FREQ=YEARLY');
+    expect(ics).toContain('URL:https://example.com/gift');
   });
 });
